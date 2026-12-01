@@ -1,13 +1,13 @@
 ---
 title: "Anatomy of a DLL Sideloading Attack: From an Innocent DLL to an Encrypted Payload (Part 1)"
 description: "A step-by-step teardown of a DLL sideloading loader: how a harmless-looking DLL decrypts an AES-256 payload hidden in ccache.dat, and how to recover it without running anything."
-date: 2026-11-30
+date: 2026-12-02
 categories:
   - Malware Analysis
 tags:
   - ConfigExtraction
   - DLLSideloading
-media_subpath: /assets/img/posts/2026-11-30-anatomy-of-a-dllsideloading
+media_subpath: /assets/img/posts/2026-12-02-anatomy-of-a-dllsideloading
 ---
 A DLL that does almost nothing, a `ccache.dat` file that looks like garbage, and together, a 23 MB Go stealer that never touches the disk. In this first part, we take the DLL apart and decrypt `ccache.dat` step by step.
 
