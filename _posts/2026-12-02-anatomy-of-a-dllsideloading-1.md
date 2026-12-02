@@ -33,9 +33,8 @@ The payoff for the attacker is that everything runs inside a signed, trusted pro
 
 The sample arrives as a password-protected ZIP containing four files. Only one of them is malicious code; the rest are either legitimate or encrypted data.
 
-**Figure 1.** Contents of the ZIP.
-
-![[image_1.png]]
+![Contents of the ZIP.](image_1.png)
+_Figure 1. Contents of the ZIP._
 
 | File            | Size    | Role                                                                                                                                                      |
 | --------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -43,13 +42,14 @@ The sample arrives as a password-protected ZIP containing four files. Only one o
 | `IPHLPAPI.dll`  | 48 KB   | **The malicious DLL.** It carries the name `wksprt.exe` expects, so Windows loads it from the application folder instead of System32.                     |
 | `IPHLPLAPI.dll` | 227 KB  | **The real `IPHLPAPI.dll`**, renamed with one extra "L". The only file with an embedded signature.                                                        |
 | `ccache.dat`    | 23.4 MB | **The encrypted payload** that the malicious DLL decrypts.                                                                                                |
+
 ### Checking the signatures
 
 `sigcheck -u -e -s` lists only the unsigned executables in the folder. Two show up: the malicious `IPHLPAPI.dll` and `wksprt.exe`. The renamed original `IPHLPLAPI.dll` does not appear, which means its signature is valid.
 
-**Figure 2.** Sigcheck output: only unsigned executables are listed.
+![Sigcheck output: only unsigned executables are listed.](image_2.png)
+_Figure 2. Sigcheck output: only unsigned executables are listed._
 
-![[image_2.png]]
 Two details stand out:
 
 - **The malicious DLL impersonates Microsoft.** Its version resource claims to be Microsoft's "IP Helper API", version 10.0.19041.3636, yet it carries no signature. The metadata was copied from the real DLL so the file looks legitimate in Explorer or a process list.
@@ -57,13 +57,11 @@ Two details stand out:
 
 To settle it, we looked up build 10.0.26100.5074 in [Winbindex](https://winbindex.m417z.com/), which indexes the official hashes of Windows binaries. Microsoft shipped this exact file with update KB5064081 (August 2025): catalog-signed, 425,984 bytes, the same 1974 timestamp.
 
-**Figure 3.** Winbindex entry for `wksprt.exe` 10.0.26100.5074.
+![Winbindex entry for wksprt.exe 10.0.26100.5074.](image_3.png)
+_Figure 3. Winbindex entry for `wksprt.exe` 10.0.26100.5074._
 
-![[image_3.png]]
-
-**Figure 4.** The sample's hash matches Microsoft's official build.
-
-![[image_4.png]]
+![The sample's hash matches Microsoft's official build.](image_4.png)
+_Figure 4. The sample's hash matches Microsoft's official build._
 
 The SHA-256 values match (`4ad50b88...efc5d135`). The host is an untouched Microsoft binary: all the malicious behavior lives in `IPHLPAPI.dll`.
 
@@ -83,14 +81,14 @@ A fake DLL on its own would break the host. If `wksprt.exe` cannot find `ParseNe
 
 The malicious DLL solves this by acting as a proxy. It exports the same 297 functions (0x129) as the real `IPHLPAPI.dll`, and every one of them is a **forwarder** to the renamed original: `AddIPAddress` becomes `IPHLPLAPI.AddIPAddress`, and so on. That includes `ParseNetworkString`, the only function `wksprt.exe` actually uses.
 
-**Figure 5.** Export table of the malicious `IPHLPAPI.dll`: every function forwards to `IPHLPLAPI.dll`.
-![[image_5.png]]
+![Export table of the malicious IPHLPAPI.dll: every function forwards to IPHLPLAPI.dll.](image_5.png)
+_Figure 5. Export table of the malicious `IPHLPAPI.dll`: every function forwards to `IPHLPLAPI.dll`._
 
 The result: `wksprt.exe` gets its function from genuine Microsoft code and runs normally, while the malicious `DllMain` has already started the loader thread. The renamed file differs by a single letter, which is easy to miss in a folder listing.
 
 In this sample, the DLL does not carry the malware itself. It is only the key: it reads a second file, `ccache.dat`, decrypts it and runs it in memory. The full flow covered in Part 1 looks like this:
 
-![[image_6.png]]
+![Part 1 flow: from the trusted EXE to the jump into the payload](image_6.png)
 
 ## Step 1: DllMain starts a thread and steps aside
 
@@ -98,9 +96,8 @@ The DLL does a single thing when it loads: it creates a thread pointing at `ls_D
 
 A note on names: `ls_DLLMain` and `ls_DecryptAndRunPayload` are labels assigned during analysis, not symbols from the binary. The `ls_` prefix marks functions renamed by hand.
 
-**Figure 6.** `DllMain` in Binary Ninja (High Level IL view).
-
-![[image_7.png]]
+![DllMain in Binary Ninja (High Level IL view).](image_7.png)
+_Figure 6. `DllMain` in Binary Ninja (High Level IL view)._
 
 Why a thread instead of running the code directly in `DllMain`? Two reasons:
 
@@ -113,9 +110,8 @@ One important detail: `CreateThread` does not run the malware directly. It only 
 
 `ls_DecryptAndRunPayload` is the loader proper: in 15 lines of pseudocode it reads the file, decrypts it, copies it to executable memory and jumps to it.
 
-**Figure 7.** `ls_DecryptAndRunPayload` in Binary Ninja (High Level IL).
-
-![[image_8.png]]
+![ls_DecryptAndRunPayload in Binary Ninja (High Level IL).](image_8.png)
+_Figure 7. `ls_DecryptAndRunPayload` in Binary Ninja (High Level IL)._
 
 Read top to bottom:
 
@@ -134,9 +130,8 @@ By keeping the payload in a separate file, the DLL on its own looks almost harml
 
 `sub_180001234` does not implement its own algorithm: it uses the classic CryptoAPI from `advapi32.dll`. Translating the constants is enough to know exactly which cipher it is.
 
-**Figure 8.** `sub_180001234`, the decryption routine (High Level IL).
-
-![[image_9.png]]
+![sub_180001234, the decryption routine (High Level IL).](image_9.png)
+_Figure 8. `sub_180001234`, the decryption routine (High Level IL)._
 
 First, a hiding trick: the function does not import the APIs the normal way. It loads `advapi32.dll` and looks up each function by name with two custom routines (`sub_180001660` and `sub_1800016c4`, homemade equivalents of `GetModuleHandle` and `GetProcAddress`). Anyone looking at the DLL's import table will see no crypto functions at all.
 
@@ -149,6 +144,7 @@ Then comes the call sequence, with its constants translated:
 | `CryptHashData`        | key, `0x10`          | Hashes the 16-byte key with SHA-256             |
 | `CryptDeriveKey`       | `0x6610`             | `CALG_AES_256`, derived from that hash          |
 | `CryptDecrypt`         | `Final = 0`          | Decrypts in place, without stripping padding    |
+
 In one line: **AES key = SHA-256(16 embedded bytes)**. SHA-256 yields exactly 32 bytes and AES-256 needs 32, so `CryptDeriveKey` uses the hash as is.
 
 Two parameters never appear in the code, and that is exactly how we know them: if nothing calls `CryptSetKeyParam`, the CryptoAPI uses its AES defaults, which are **CBC mode** and a **16-byte all-zero IV**.
@@ -157,9 +153,8 @@ Two parameters never appear in the code, and that is exactly how we know them: i
 
 The key is the 16 bytes starting at `data_18000c000`, at the beginning of the `.data` section. The call's fourth argument (`0x10`) tells us how many bytes to take.
 
-**Figure 9.** The key in the DLL's `.data` section.
-
-![[image_10.png]]
+![The key in the DLL's .data section.](image_10.png)
+_Figure 9. The key in the DLL's `.data` section._
 
 ```
 Key (16 bytes):      c3b8ecae3a0e2b09cfd91fcda8d0b077
@@ -176,7 +171,7 @@ With the algorithm, key, mode and IV known, we can decrypt the payload ourselves
 
 This script replicates the loader exactly, including the detail that `CryptDecrypt` is called with `Final = FALSE`, so no padding is stripped:
 
-```
+```python
 import hashlib
 from Crypto.Cipher import AES   # pip install pycryptodome
 
@@ -189,20 +184,20 @@ pt = AES.new(aes_key, AES.MODE_CBC, iv=b"\x00" * 16).decrypt(data[:n])
 
 open("payload.bin", "wb").write(pt)
 ```
+
 ### How do we know it worked?
 
 Detect It Easy calls the output "Unknown" and measures its entropy at 7.99997, flagged as "packed (99%)". That looks like failure, but three clues say the decryption is correct:
 
-**Figure 10.** Detect It Easy on `payload.bin`: unknown format, entropy 7.99997 across the whole file.
-![[image_11.png]]
+![Detect It Easy on payload.bin: unknown format, entropy 7.99997 across the whole file.](image_11.png)
+_Figure 10. Detect It Easy on `payload.bin`: unknown format, entropy 7.99997 across the whole file._
 
 - **The size fits.** 23,975,632 bytes is exactly 1,498,477 AES blocks, which `CryptDecrypt` with `Final = FALSE` requires.
 - **There is structure.** The decrypted file contains long runs of repeated bytes (`FFFF`, `dddd`, `cccc`). A wrong key turns the entire file into uniform noise.
 - **The first bytes are real x64 code.** Disassembled, they read as deliberate junk followed by a `call` that lands 66 bytes before the end of the file:
 
-**Figure 11.** The first bytes of `payload.bin` disassembled as x64 in Malcat.
-
-![[image_12.png]]
+![The first bytes of payload.bin disassembled as x64 in Malcat.](image_12.png)
+_Figure 11. The first bytes of `payload.bin` disassembled as x64 in Malcat._
 
 Reading the highlighted block:
 
@@ -221,4 +216,4 @@ The first stage boils down to one sentence: a sideloaded DLL reads `ccache.dat`,
 
 In Part 2 we follow the jump: the self-decrypting shellcode, the evidence that points to SGN (x64 support, a schema-encoded stub with no loop, a 1-byte key), how to let it unpack inside an emulator instead of reversing it by hand, and the reflective loader that maps a full Go executable in memory without ever writing it to disk.
 
-Continue with Part 2: Unpacking a garbled Sliver implant.
+Continue with [Part 2: Unpacking a garbled Sliver implant](URL-OF-PART-2).
