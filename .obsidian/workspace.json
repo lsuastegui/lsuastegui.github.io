@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "_posts/2026-04-30-asyncrat-config-extractor.md",
+                "file": "_posts/2026-05-13-ScreenConnect-rmm-abuse.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "2026-04-30-asyncrat-config-extractor"
+              "title": "2026-05-13-ScreenConnect-rmm-abuse"
             }
           }
         ]
@@ -191,9 +191,9 @@
   },
   "active": "1399040b118c0825",
   "lastOpenFiles": [
+    "_posts/2026-04-30-asyncrat-config-extractor.md",
     "_posts/2026-04-15-zoomlure-datto-rmm-backdoor.md",
     "_posts/2026-04-02-xworm-config-extractor-yara.md",
-    "_posts/2026-04-30-asyncrat-config-extractor.md",
     "_posts/2026-05-13-ScreenConnect-rmm-abuse.md",
     "_posts/2026-12-02-anatomy-of-a-dllsideloading-1.md",
     "assets/img/posts/2026-04-02-xworm-config-extractor-yara/cover.png",
