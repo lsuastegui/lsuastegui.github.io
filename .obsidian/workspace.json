@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "_posts/2026-12-02-anatomy-of-a-dllsideloading-1.md",
+                "file": "_posts/2026-05-13-ScreenConnect-rmm-abuse.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "2026-12-02-anatomy-of-a-dllsideloading-1"
+              "title": "2026-05-13-ScreenConnect-rmm-abuse"
             }
           }
         ]
@@ -191,18 +191,18 @@
   },
   "active": "1399040b118c0825",
   "lastOpenFiles": [
-    "_posts/2026-12-08-anatomy-of-a-dllsideloading-2.md",
     "_posts/2026-12-02-anatomy-of-a-dllsideloading-1.md",
+    "assets/img/posts/2026-04-02-xworm-config-extractor-yara/cover.png",
+    "assets/img/posts/2026-04-02-xworm-config-extractor-yara/xworm.png",
+    "assets/img/posts/2026-04-15-zoomlure-datto-rmm-backdoor/cover.png",
+    "assets/img/posts/2026-04-15-zoomlure-datto-rmm-backdoor/zoomlure.png",
+    "assets/img/posts/2026-04-30-asyncrat-config-extractor/cover.png",
+    "assets/img/posts/2026-04-30-asyncrat-config-extractor/asyncrat.png",
+    "assets/img/posts/2026-05-13-ScreenConnect-rmm-abuse/cover.png",
+    "assets/img/posts/2026-05-13-ScreenConnect-rmm-abuse/screenconnect.png",
     "assets/img/posts/2026-12-02-anatomy-of-a-dllsideloading-1/cover.png",
-    "assets/img/posts/2026-12-08-anatomy-of-a-dllsideloading-2/img_7.png",
-    "assets/img/posts/2026-12-08-anatomy-of-a-dllsideloading-2/Tab 1 widget.png",
-    "assets/img/posts/2026-12-08-anatomy-of-a-dllsideloading-2/img_6.png",
-    "assets/img/posts/2026-12-08-anatomy-of-a-dllsideloading-2/img_5.png",
-    "assets/img/posts/2026-12-08-anatomy-of-a-dllsideloading-2/img_4.png",
-    "assets/img/posts/2026-12-08-anatomy-of-a-dllsideloading-2/img_3.png",
-    "assets/img/posts/2026-12-08-anatomy-of-a-dllsideloading-2/Tab 1 image.png",
-    "assets/img/posts/2026-12-08-anatomy-of-a-dllsideloading-2/img_2.png",
-    "assets/img/posts/2026-12-08-anatomy-of-a-dllsideloading-2/img_1.png",
+    "assets/img/posts/2026-12-02-anatomy-of-a-dllsideloading-1/dll-sideloading-1.png",
+    "_posts/2026-12-08-anatomy-of-a-dllsideloading-2.md",
     "assets/img/posts/2026-12-08-anatomy-of-a-dllsideloading-2",
     "assets/img/posts/New folder",
     "assets/img/posts/2026-12-02-anatomy-of-a-dllsideloading-1",

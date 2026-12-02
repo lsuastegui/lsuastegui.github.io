@@ -11,6 +11,9 @@ categories: [Threat Research]
 tags: [TelegramAbuse, InfrastructurePivoting, RMMAbuse]
 
 media_subpath: /assets/img/posts/2026-05-13-ScreenConnect-rmm-abuse
+image:
+  path: cover.png
+  alt: "ScreenConnect infrastructure graph with Telegram and MSI nodes"
 
 --- 
 

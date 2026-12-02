@@ -9,6 +9,9 @@ tags:
   - RAT
   - ConfigExtraction
 media_subpath: /assets/img/posts/2026-04-02-xworm-config-extractor-yara
+image:
+  path: cover.png
+  alt: "XWorm configuration decrypted with AES"
 ---
 [[]]
 ## Overview
