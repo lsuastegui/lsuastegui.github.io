@@ -13,7 +13,6 @@ image:
   path: cover.png
   alt: "XWorm configuration decrypted with AES"
 ---
-[[]]
 ## Overview
  
 **XWorm** is a widely used Remote Access Trojan (RAT) that has been actively observed in campaigns since at least 2022. It is commonly distributed through phishing emails and multi-stage loaders, and is frequently sold or shared in underground forums, making it accessible to a broad range of threat actors.
