@@ -216,4 +216,4 @@ The first stage boils down to one sentence: a sideloaded DLL reads `ccache.dat`,
 
 In Part 2 we follow the jump: the self-decrypting shellcode, the evidence that points to SGN (x64 support, a schema-encoded stub with no loop, a 1-byte key), how to let it unpack inside an emulator instead of reversing it by hand, and the reflective loader that maps a full Go executable in memory without ever writing it to disk.
 
-Continue with [Part 2: Unpacking a garbled Sliver implant](URL-OF-PART-2).
+Part 2, *Unpacking a garbled Sliver implant*, is coming soon.
