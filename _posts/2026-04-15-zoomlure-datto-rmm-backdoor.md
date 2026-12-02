@@ -14,7 +14,6 @@ image:
   alt: "Fake Zoom update window installing a Datto RMM agent"
 ---
 
-  
 
 ## Introduction
 
