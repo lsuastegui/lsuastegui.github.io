@@ -7,17 +7,19 @@ categories:
 tags:
   - ConfigExtraction
   - DLLSideloading
-media_subpath: /assets/img/posts/2026-12-02-anatomy-of-a-dllsideloading
+media_subpath: /assets/img/posts/2026-12-02-anatomy-of-a-dllsideloading-1
 ---
-A DLL that does almost nothing, a `ccache.dat` file that looks like garbage, and together, a 23 MB Go stealer that never touches the disk. In this first part, we take the DLL apart and decrypt `ccache.dat` step by step.
+A DLL that does almost nothing, a `ccache.dat` file that looks like garbage, and together, a 23 MB Sliver implant that never touches the disk. In this first part we take the DLL apart and decrypt `ccache.dat` step by step.
 
-The malware is built like a matryoshka doll: each layer hides the next one.
+The sample belongs to a campaign against German organizations that [Cyble documented in January 2025](https://cyble.com/blog/sliver-implant-targets-german-entities-with-dll-sideloading-and-proxying-techniques/). Their report covers the delivery: a 7z archive named "Homeoffice-Vereinbarung-2025.7z" with an LNK file disguised as a PDF, which copies the files to `%LOCALAPPDATA%\InteI` and drops `wksprt.lnk` in the Startup folder for persistence. This series picks up where that report stops and goes deep into the internals: the exact cipher and key, the shellcode encoder, the unpacking, and the obfuscated Go implant.
+
+The malware is built like a matryoshka: each layer hides the next one.
 
 1. A **malicious DLL** that gets loaded inside a legitimate program (DLL sideloading).
 2. A **file encrypted with AES-256** that holds the payload.
 3. **Shellcode obfuscated with SGN (what appears to be Ege Balci's x64 port of Shikata Ga Nai)**, which decrypts itself.
 4. A **reflective loader** that assembles an `.exe` in memory.
-5. The **final malware**: a Go program resembling HackBrowserData.
+5. The **final malware**: a Sliver implant written in Go and obfuscated with garble.
 
 Part 1 covers layers 1 and 2: how the DLL finds, decrypts and runs its payload, and how to replicate that ourselves to recover it without executing anything. Tools used: Binary Ninja and a short Python script.
 
@@ -64,6 +66,8 @@ To settle it, we looked up build 10.0.26100.5074 in [Winbindex](https://winbinde
 ![[image_4.png]]
 
 The SHA-256 values match (`4ad50b88...efc5d135`). The host is an untouched Microsoft binary: all the malicious behavior lives in `IPHLPAPI.dll`.
+
+One caveat: in the real attack, the LNK copies `wksprt.exe` from the victim's own System32; it is not shipped with the payload. Build 10.0.26100.5074 was released in August 2025, months after Cyble's report, so this copy was most likely added by whoever packaged the sample to make the chain reproducible. Either way, the host is genuine Microsoft code.
 
 ### Same binary, different folder
 
@@ -216,3 +220,5 @@ The entropy stays high because the payload is wrapped in yet another layer: shel
 The first stage boils down to one sentence: a sideloaded DLL reads `ccache.dat`, decrypts it with AES-256-CBC using SHA-256 of a 16-byte key it carries itself, waits about 40 seconds and jumps to the result in RWX memory. Everything needed to undo it was inside the DLL.
 
 In Part 2 we follow the jump: the self-decrypting shellcode, the evidence that points to SGN (x64 support, a schema-encoded stub with no loop, a 1-byte key), how to let it unpack inside an emulator instead of reversing it by hand, and the reflective loader that maps a full Go executable in memory without ever writing it to disk.
+
+Continue with Part 2: Unpacking a garbled Sliver implant.

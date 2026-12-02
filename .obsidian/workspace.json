@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "_posts/2026-12-02-anatomy-of-a-dllsideloading.md",
+                "file": "_posts/2026-12-02-anatomy-of-a-dllsideloading-1.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "2026-12-02-anatomy-of-a-dllsideloading"
+              "title": "2026-12-02-anatomy-of-a-dllsideloading-1"
             }
           }
         ]
@@ -191,33 +191,33 @@
   },
   "active": "1399040b118c0825",
   "lastOpenFiles": [
-    "assets/img/posts/2026-12-02-anatomy-of-a-dllsideloading/image_9.png",
-    "assets/img/posts/2026-12-02-anatomy-of-a-dllsideloading/image_7.png",
-    "assets/img/posts/2026-12-02-anatomy-of-a-dllsideloading/image_8.png",
-    "assets/img/posts/2026-12-02-anatomy-of-a-dllsideloading/image_4.png",
-    "assets/img/posts/2026-12-02-anatomy-of-a-dllsideloading/image_5.png",
-    "assets/img/posts/2026-12-02-anatomy-of-a-dllsideloading/image_6.png",
-    "assets/img/posts/2026-12-02-anatomy-of-a-dllsideloading/image_12.png",
-    "assets/img/posts/2026-12-02-anatomy-of-a-dllsideloading/image_3.png",
-    "assets/img/posts/2026-12-02-anatomy-of-a-dllsideloading/image_10.png",
-    "assets/img/posts/2026-12-02-anatomy-of-a-dllsideloading/image_11.png",
-    "assets/img/posts/2026-12-02-anatomy-of-a-dllsideloading/image_2.png",
+    "_posts/2026-12-08-anatomy-of-a-dllsideloading-2.md",
+    "_posts/2026-12-02-anatomy-of-a-dllsideloading-1.md",
+    "assets/img/posts/2026-12-08-anatomy-of-a-dllsideloading-2/img_7.png",
+    "assets/img/posts/2026-12-08-anatomy-of-a-dllsideloading-2/Tab 1 widget.png",
+    "assets/img/posts/2026-12-08-anatomy-of-a-dllsideloading-2/img_6.png",
+    "assets/img/posts/2026-12-08-anatomy-of-a-dllsideloading-2/img_5.png",
+    "assets/img/posts/2026-12-08-anatomy-of-a-dllsideloading-2/img_4.png",
+    "assets/img/posts/2026-12-08-anatomy-of-a-dllsideloading-2/img_3.png",
+    "assets/img/posts/2026-12-08-anatomy-of-a-dllsideloading-2/Tab 1 image.png",
+    "assets/img/posts/2026-12-08-anatomy-of-a-dllsideloading-2/img_2.png",
+    "assets/img/posts/2026-12-08-anatomy-of-a-dllsideloading-2/img_1.png",
+    "assets/img/posts/2026-12-08-anatomy-of-a-dllsideloading-2",
+    "assets/img/posts/New folder",
+    "assets/img/posts/2026-12-02-anatomy-of-a-dllsideloading-1/image_8.png",
+    "assets/img/posts/2026-12-02-anatomy-of-a-dllsideloading-1",
     "assets/img/posts/2026-12-02-anatomy-of-a-dllsideloading",
     "_posts/2026-04-02-xworm-config-extractor-yara.md",
-    "_posts/2026-12-02-anatomy-of-a-dllsideloading.md",
     "_posts/2026-04-15-zoomlure-datto-rmm-backdoor.md",
     "_posts/2026-05-13-ScreenConnect-rmm-abuse.md",
     "_posts/2026-04-30-asyncrat-config-extractor.md",
     "assets/img/posts/2026-11-30-anatomy-of-a-dllsideloading",
-    "assets/img/posts/New folder",
     "POST-Template.md",
     "assets/img/posts/2026-04-30-asyncrat-config-extractor",
     "assets/img/posts/2026-04-02-xworm-config-extractor-yara",
     "assets/img/posts/2026-04-15-zoomlure-datto-rmm-backdoor",
     "assets/img/posts/2026-05-13-ScreenConnect-rmm-abuse",
     "assets/img/posts",
-    "assets/img/New folder",
-    "_tabs/about.md",
-    "assets/img/favicons/favicon.ico"
+    "_tabs/about.md"
   ]
 }
