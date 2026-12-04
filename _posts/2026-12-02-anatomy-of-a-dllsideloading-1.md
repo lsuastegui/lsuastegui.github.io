@@ -6,11 +6,11 @@ categories:
   - Malware Analysis
 tags:
   - DLLSideloading
-  - ReverseEngineering
+  - Sliver
 media_subpath: /assets/img/posts/2026-12-02-anatomy-of-a-dllsideloading-1
 image:
   path: cover.png
-  alt: "DLL sideloading leading to a Sliver C2 implant"
+  alt: DLL sideloading leading to a Sliver C2 implant
 ---
 A DLL that does almost nothing, a `ccache.dat` file that looks like garbage, and together, a 23 MB Sliver implant that never touches the disk. In this first part we take the DLL apart and decrypt `ccache.dat` step by step.
  

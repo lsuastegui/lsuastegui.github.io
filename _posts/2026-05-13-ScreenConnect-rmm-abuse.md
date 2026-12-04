@@ -8,7 +8,7 @@ date: 2026-05-13
 
 categories: [Threat Research]
 
-tags: [TelegramAbuse, InfrastructurePivoting, RMMAbuse]
+tags: [ScreenConnect, InfrastructurePivoting, RMMAbuse]
 
 media_subpath: /assets/img/posts/2026-05-13-ScreenConnect-rmm-abuse
 image:

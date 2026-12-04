@@ -5,13 +5,12 @@ date: 2026-04-15
 categories:
   - Threat Research
 tags:
-  - ZoomLure
   - RMMAbuse
   - Phishing
 media_subpath: /assets/img/posts/2026-04-15-zoomlure-datto-rmm-backdoor
 image:
   path: cover.png
-  alt: "Fake Zoom update window installing a Datto RMM agent"
+  alt: Fake Zoom update window installing a Datto RMM agent
 ---
 
 

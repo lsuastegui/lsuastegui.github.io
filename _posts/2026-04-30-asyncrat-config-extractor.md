@@ -6,12 +6,11 @@ categories:
   - Malware Analysis
 tags:
   - AsyncRAT
-  - RAT
-  - ConfigExtraction
+  - InfrastructurePivoting
 media_subpath: /assets/img/posts/2026-04-30-asyncrat-config-extractor
 image:
   path: cover.png
-  alt: "Diamond Model of the AsyncRAT campaign"
+  alt: Diamond Model of the AsyncRAT campaign
 ---
 
   
