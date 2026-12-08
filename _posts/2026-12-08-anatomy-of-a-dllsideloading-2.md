@@ -13,49 +13,6 @@ image:
   path: cover.png
   alt: "Anatomy of a DLL Sideloading Attack, Part 2: unpacking a garbled Sliver implant"
 ---
-**
-Borrar
-
-**Antes de publicar (hasta el 7):**
-
-1. Guardar el Markdown como `_posts/2026-12-08-anatomy-of-a-dllsideloading-2.md`.
-2. Subir las imágenes (`img_1.png`–`img_17.png`, no hay `img_7`) y `cover.png` a `assets/img/posts/2026-12-08-anatomy-of-a-dllsideloading-2/`.
-3. Difuminar "Tyler Johnson" en `img_14.png` (API Monitor) y revisar que no aparezca en ninguna otra captura.
-4. Confirmar que tu `_config.yml` no tenga `future: true` y que `timezone:` esté bien.
-5. Si quieres que se publique solo, añadir el `schedule` (cron) al `pages-deploy.yml`.
-6. Hacer push y comprobar que el build pasa y que el post **no** aparece todavía.
-
-**El día 8:**
-
-1. Si no programaste el cron, lanzar el workflow a mano: Actions → _Build and Deploy_ → **Run workflow**.
-2. Revisar el post publicado: imágenes, pies de figura, tablas, bloques de código y la portada.
-3. Cambiar en la parte 1 la línea _"coming soon"_ por el enlace a la parte 2 y hacer push. Antes del 8 no, porque si la parte 2 aún no existe, htmlproofer falla.
-```
-Part 2, [*Unpacking a garbled Sliver implant*](/posts/anatomy-of-a-dllsideloading-2/), is out now.
-```
-1. Refrescar la vista previa en LinkedIn con Post Inspector.
-2. Publicar el post de LinkedIn de la parte 2. Si quieres, te ayudo a redactarlo, siguiendo la línea del primero y con el crédito a Anuj Soni y The Malware Lab.
-
-```
-Part 2 of my DLL sideloading analysis is out.
-
-The encrypted payload from Part 1 turned out to be a Sliver implant, hidden under three more layers.
-
-🔹 SGN-encoded shellcode, unpacked by emulation with Unicorn
-🔹 A reflective loader that runs a Go binary without touching disk
-🔹 A garble-obfuscated Sliver implant, its C2 URL traced through the code in Binary Ninja and confirmed in a lab
-
-The lesson I liked most is that a URL in a string dump is only a lead until you see the code actually use it.
-
-The sample comes from The Inner Lab by Anuj Soni (The Malware Lab).
-
-https://lsuastegui.github.io/posts/anatomy-of-a-dllsideloading-2/
-
-#MalwareAnalysis #ReverseEngineering
-```
-
-**
-
 The 23 MB blob we decrypted in Part 1 turns out to be three more layers deep: self-decrypting SGN shellcode, a reflective loader, and a Sliver implant written in Go and obfuscated with garble. This part peels all three without running the malware, follows the C2 address through the implant's code in Binary Ninja, and only then confirms it by running the sample in an isolated VM.
 
 [Part 1](https://lsuastegui.github.io/posts/anatomy-of-a-dllsideloading-1/) ended with `payload.bin`: the output of decrypting `ccache.dat` with AES-256-CBC. It had the right size and some structure, but its entropy was still 7.99997, and its first bytes were junk instructions followed by a `call` to a stub 66 bytes before the end of the file. That stub is where we pick up.
