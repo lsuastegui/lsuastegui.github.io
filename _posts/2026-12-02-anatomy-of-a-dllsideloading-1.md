@@ -215,5 +215,5 @@ The first stage boils down to one sentence: a sideloaded DLL reads `ccache.dat`,
  
 In Part 2 we follow the jump: the self-decrypting shellcode, how to let it unpack inside an emulator instead of reversing it by hand, the reflective loader that maps a full Go executable in memory, and how we identified that executable as a garbled Sliver implant.
  
-Part 2, *Unpacking a garbled Sliver implant*, is coming soon.
+Part 2, [*Unpacking a garbled Sliver implant*](/posts/anatomy-of-a-dllsideloading-2/)
  
