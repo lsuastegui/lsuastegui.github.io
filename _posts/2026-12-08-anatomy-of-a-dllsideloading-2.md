@@ -533,7 +533,7 @@ Five layers in, the chain reads in one line: a signed Microsoft binary sideloads
 - [MITRE ATT&CK T1574.001, Hijack Execution Flow: DLL](https://attack.mitre.org/techniques/T1574/001/)
 - [Sliver transports package (C2Generator, StartBeaconLoop)](https://pkg.go.dev/github.com/bishopfox/sliver@v1.5.3/implant/sliver/transports)
 - [FakeNet-NG](https://github.com/mandiant/flare-fakenet-ng)
-- [API Monitor](http://www.rohitab.com/apimonitor)
+- [API Monitor](https://www.rohitab.com/apimonitor)
 - [Immersive Labs: Detecting and decrypting Sliver C2, a threat hunter's guide](https://www.immersivelabs.com/blog/detecting-and-decrypting-sliver-c2-a-threat-hunters-guide/)
 - [Sliver source: English encoder (implant/sliver/encoders/english.go)](https://github.com/BishopFox/sliver/blob/master/implant/sliver/encoders/english.go)
 - [Sliver source: per-implant dictionary, renderImplantEnglish (server/generate/binaries.go)](https://github.com/BishopFox/sliver/blob/master/server/generate/binaries.go)
