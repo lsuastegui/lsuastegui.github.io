@@ -447,6 +447,7 @@ One open question: in my lab the implant reached the network only when started u
 ## The full chain
 
 ![The full chain: files on disk in the first row, code in the memory of wksprt.exe in the second](img_16.png)
+_Figure 16. The full chain, from the files on disk to the code that only exists in the memory of `wksprt.exe`._
 
 Everything in the first row is a file on disk; everything in the second row exists only in the memory of `wksprt.exe`.
 
