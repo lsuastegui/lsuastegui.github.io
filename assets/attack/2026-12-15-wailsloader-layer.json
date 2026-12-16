@@ -1,0 +1,207 @@
+{
+  "name": "WailsLoader (2FA Code Engine build)",
+  "versions": {
+    "layer": "4.5"
+  },
+  "domain": "enterprise-attack",
+  "description": "Techniques from 'Bringing WailsLoader Back Without Its C2' (lsuastegui.github.io, 2026-12-15). Observed = seen in the lab run; Static = found in code, not executed; Unit 42 = reported by Unit 42, not observed in this analysis.",
+  "filters": {
+    "platforms": [
+      "Windows"
+    ]
+  },
+  "sorting": 0,
+  "hideDisabled": false,
+  "layout": {
+    "layout": "side",
+    "showID": true,
+    "showName": true,
+    "aggregateFunction": "max"
+  },
+  "techniques": [
+    {
+      "techniqueID": "T1204.002",
+      "score": 3,
+      "color": "#f0b43c",
+      "comment": "Observed: Delivery starts when the user presses START or closes the app",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1102.001",
+      "score": 3,
+      "color": "#f0b43c",
+      "comment": "Observed: C2 base read from a Telegram invite between fa2af markers",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1071.001",
+      "score": 3,
+      "color": "#f0b43c",
+      "comment": "Observed: HTTP C2 with /expect telemetry",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1573.001",
+      "score": 3,
+      "color": "#f0b43c",
+      "comment": "Observed: AES-256-GCM replies wrapped in {\"enc\"}",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1105",
+      "score": 3,
+      "color": "#f0b43c",
+      "comment": "Observed: Payload fetched from the C2 base path",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1059.001",
+      "score": 3,
+      "color": "#f0b43c",
+      "comment": "Observed: Nested PowerShell reading the script from stdin",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1553.002",
+      "score": 3,
+      "color": "#f0b43c",
+      "comment": "Observed: Loader and installer signed by FILIP KOZJAK",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1518.001",
+      "score": 2,
+      "color": "#7f8aa3",
+      "comment": "Static: C2-supplied WMI query against AntiVirusProduct",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1047",
+      "score": 2,
+      "color": "#7f8aa3",
+      "comment": "Static: Same WMI query",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1036.005",
+      "score": 2,
+      "color": "#7f8aa3",
+      "comment": "Static: Payload written as %APPDATA%\\cmd.exe",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1218.011",
+      "score": 2,
+      "color": "#7f8aa3",
+      "comment": "Static: dll_rundll32 mode",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1053.005",
+      "score": 1,
+      "color": "#3b4252",
+      "comment": "Unit 42: Stage 2 persistence (reported by Unit 42, not observed here)",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1547.001",
+      "score": 1,
+      "color": "#3b4252",
+      "comment": "Unit 42: Stage 2 persistence (reported by Unit 42, not observed here)",
+      "enabled": true,
+      "showSubtechniques": false
+    },
+    {
+      "techniqueID": "T1036",
+      "showSubtechniques": true,
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1053",
+      "showSubtechniques": true,
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1059",
+      "showSubtechniques": true,
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1071",
+      "showSubtechniques": true,
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1102",
+      "showSubtechniques": true,
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1204",
+      "showSubtechniques": true,
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1218",
+      "showSubtechniques": true,
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1518",
+      "showSubtechniques": true,
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1547",
+      "showSubtechniques": true,
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1553",
+      "showSubtechniques": true,
+      "enabled": true
+    },
+    {
+      "techniqueID": "T1573",
+      "showSubtechniques": true,
+      "enabled": true
+    }
+  ],
+  "gradient": {
+    "colors": [
+      "#3b4252",
+      "#f0b43c"
+    ],
+    "minValue": 0,
+    "maxValue": 3
+  },
+  "legendItems": [
+    {
+      "label": "Observed in the lab run",
+      "color": "#f0b43c"
+    },
+    {
+      "label": "Static (code, not executed)",
+      "color": "#7f8aa3"
+    },
+    {
+      "label": "Reported by Unit 42",
+      "color": "#3b4252"
+    }
+  ],
+  "showTacticRowBackground": false,
+  "selectTechniquesAcrossTactics": true,
+  "selectSubtechniquesWithParent": false
+}

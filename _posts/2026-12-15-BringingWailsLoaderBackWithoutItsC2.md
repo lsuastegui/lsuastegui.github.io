@@ -365,6 +365,8 @@ Network rules only help where the C2 traffic is decrypted, because the real C2 p
 
 "Observed" means seen in the lab run. "Static" means found in code but not executed. Techniques from other reports are marked with their source.
 
+The same mapping is available as an ATT&CK Navigator layer: [open it in Navigator](https://mitre-attack.github.io/attack-navigator/#layerURL=https%3A%2F%2Flsuastegui.github.io%2Fassets%2Fattack%2F2026-12-15-wailsloader-layer.json) or [download the JSON](/assets/attack/2026-12-15-wailsloader-layer.json).
+
 | Technique                                       | ID                   | Evidence                                                      | Source   |
 | ----------------------------------------------- | -------------------- | ------------------------------------------------------------- | -------- |
 | User Execution: Malicious File                  | T1204.002            | Delivery starts when the user presses START or closes the app | Observed |
