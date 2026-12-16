@@ -166,7 +166,7 @@ The key is the 16 bytes starting at `data_18000c000`, at the beginning of the `.
 ![The key in the DLL's .data section.](image_10.png)
 _Figure 9. The key in the DLL's `.data` section._
 
-```
+```text
 Key (16 bytes):      c3b8ecae3a0e2b09cfd91fcda8d0b077
 SHA-256 = AES-256:   89c5964f35565916342b452e02ec2f983c49277f1b92f9a58f2fd2695418ce7a
 ```

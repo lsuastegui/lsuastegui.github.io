@@ -340,6 +340,7 @@ python3 xworm_extractor.py <sample.exe>
 ```
 
 If the YARA rule produces **no output**, the extractor will not work on that sample (see [Limitations](#limitations)).
+
 ### Example Output
 
 ```text
