@@ -1,6 +1,6 @@
 ---
 title: "XWorm Config Extraction: Decrypting C2 Settings from the .NET"
-description: Static analysis of XWorm's configuration storage and AES key derivation, a manual decryption walkthrough in CyberChef, and a config extractor with a YARA compatibility rule tested on 100+ samples
+description: Static analysis of XWorm's configuration storage and AES key derivation, a manual decryption walkthrough in CyberChef, and a config extractor with a YARA compatibility rule that matched 100+ samples in VirusTotal Retrohunt
 date: 2026-04-02
 categories:
   - Malware Analysis
@@ -13,51 +13,51 @@ image:
   alt: XWorm configuration decrypted with AES
 ---
 ## Overview
- 
+
 **XWorm** is a widely used Remote Access Trojan (RAT) that has been actively observed in campaigns since at least 2022. It is commonly distributed through phishing emails and multi-stage loaders, and is frequently sold or shared in underground forums, making it accessible to a broad range of threat actors.
 
-  
+
 Written in VB.NET, XWorm provides operators with a full set of remote control capabilities:
 
-- Remote command execution  
-- Keylogging and activity monitoring  
-- Webcam and screen capture  
-- File management and plugin execution  
-- DDoS functionality  
-  
+- Remote command execution
+- Keylogging and activity monitoring
+- Webcam and screen capture
+- File management and plugin execution
+- DDoS functionality
+
 XWorm infections have been observed across a wide range of targets, including small businesses and enterprise environments. Once deployed, it provides attackers with full remote access to the infected system, enabling data theft, surveillance, and further payload delivery.
 
-  
+
 ## Key Observation
-  
+
 
 Across multiple samples spanning several XWorm versions and campaigns, a consistent configuration storage pattern is observed, suggesting that the underlying design has remained stable across iterations of the malware:
 
-  
+
 > The malware stores its Command & Control (C2) configuration as **encrypted Base64 strings inside the `.NET #US metadata stream`**
 
-  
+
 This approach:
 
-  
-- Hides configuration from basic string analysis  
-- Avoids obvious plaintext indicators  
-- Remains fully reversible through static analysis  
 
-  
+- Hides configuration from basic string analysis
+- Avoids obvious plaintext indicators
+- Remains fully reversible through static analysis
+
+
 ## Objective
 
-  
+
 This analysis demonstrates how to:
-  
-- Identify a XWorm sample and confirm its family  
-- Locate encrypted configuration data within .NET metadata  
-- Reverse the encryption routine used by the malware  
-- Extract the full C2 configuration without executing the binary  
-- Scale the approach using automated tooling  
+
+- Identify a XWorm sample and confirm its family
+- Locate encrypted configuration data within .NET metadata
+- Reverse the encryption routine used by the malware
+- Extract the full C2 configuration without executing the binary
+- Scale the approach using automated tooling
 - Analyze infrastructure patterns across multiple samples
 
- 
+
 ## Static Analysis
 
 ### Sample Overview & Identification
@@ -69,35 +69,35 @@ _Figure 1 — Malcat overview showing file metadata and hashes_
 
 Key observations:
 
-- File type: PE32 executable (.NET assembly)  
-- Language: VB.NET  
-- Internal name: `XClient.exe`  
-- CLR version: v4.0  
+- File type: PE32 executable (.NET assembly)
+- Language: VB.NET
+- Internal name: `XClient.exe`
+- CLR version: v4.0
 - No packing or obfuscation detected
 - SHA-256: `cdde3b2650c951e774a8694208c0d151e91b40db5d21da3d790d88ebd702edec`
 
-  
 
-Malcat also provides an initial classification of the sample: 
+
+Malcat also provides an initial classification of the sample:
 
 ![Malcat classification identifying the sample as XWorm](malcat_classification.png)
 _Figure 2 — Malcat classification identifying the sample as XWorm_
 
-  
+
 This classification indicates that the sample likely belongs to the **XWorm family**. While this provides a strong initial signal, the attribution will be validated in the following steps by analyzing the binary structure, .NET metadata, and embedded artifacts.
 
-  
+
 ### .NET Metadata Inspection
-  
+
 After the initial identification, the next step is to inspect the **.NET metadata**, since this is where XWorm stores critical runtime data.
-  
+
 To extract this information, the sample was parsed using:
 
 ```bash
 dotnetfile_dump.py /full/path/to/sample.exe
 ```
 
-The most relevant data is found in the #US stream, which contains runtime strings embedded directly in the binary. 
+The most relevant data is found in the #US stream, which contains runtime strings embedded directly in the binary.
 
 ![#US stream showing runtime strings and embedded configuration](dotnet_us_stream.png)
 _Figure 3 — #US stream showing runtime strings and embedded configuration_
@@ -109,7 +109,7 @@ Several important indicators are immediately visible:
 | `XWorm V3.1`                     |
 | `PING! CLOSE uninstall update`   |
 | `Select * from AntivirusProduct` |
-  
+
 These strings confirm the malware family and version (XWorm V3.1), the presence of a command-based C2 protocol, and antivirus enumeration via WMI.
 
 More importantly, the stream also contains the following values:
@@ -127,11 +127,11 @@ These values are significant:
 
 - The Base64 strings correspond to encrypted configuration values
 - The plaintext value (`5qjCFbbcx5iGc65S`) is the Mutex
-  
+
 This is sufficient to proceed with reversing the encryption routine and recovering the full configuration without executing the malware.
-  
+
 ---
-  
+
 ## Decryption Example with CyberChef
 
 
@@ -145,42 +145,30 @@ According to the decompiled code, the decryption routine works as follows:
 ![XWorm AES decryption routine showing MD5-based key derivation and ECB mode](xworm_aes_decrypt.png)
 _Figure 4 — XWorm AES decryption routine showing MD5-based key derivation and ECB mode_
 
-  
-Each step of the decryption routine can be directly observed in the code:
 
+Each step of the decryption routine can be directly observed in the code.
 
-- **MD5 key derivation**  
+**MD5 key derivation.** The mutex (`Settings.Mutex`) is hashed using `MD5CryptoServiceProvider.ComputeHash(...)`.
 
-  The mutex (`Settings.Mutex`) is hashed using `MD5CryptoServiceProvider.ComputeHash(...)`.
+**AES-256 key construction.** A 32-byte array is created, where the MD5 value is copied twice with an overlap at offset 15:
 
-- **AES-256 key construction**  
+```csharp
+Array.Copy(array2, 0, array, 0, 16);
+Array.Copy(array2, 0, array, 15, 16);
+```
 
-  A 32-byte array is created, where the MD5 value is copied twice with an overlap at offset 15:
+**AES configuration.** The malware uses `RijndaelManaged` with a 256-bit key and ECB mode.
 
+**Decryption process.** The resulting bytes are converted to UTF-8, with PKCS#7 padding removed as part of the decryption:
 
-  ```csharp
-  Array.Copy(array2, 0, array, 0, 16);
-
-  Array.Copy(array2, 0, array, 15, 16);
-  ```
-
-  
-- **AES configuration**  
-
-  The malware uses RijndaelManaged with key size 256 bits and ECB mode.
-  
-- **Decryption process**
-
-  The resulting bytes are converted to UTF-8, with PKCS#7 padding removed as part of the decryption process.  
-
-  ```csharp
-  TransformFinalBlock(...)
-  ```
+```csharp
+TransformFinalBlock(...)
+```
 
 The important detail is that the key derivation is not a normal MD5 repeat.
 
 Instead, the malware creates the key with an overlapping copy:
-  
+
 ```text
 key[0:16]  = MD5(Mutex)
 
@@ -191,65 +179,65 @@ key[31]    = 0x00
 
 This means the second copy starts at offset 15, so one byte overlaps.
 
-  
+
 ### Step 1 - Compute the MD5 of the Mutex
-  
+
 In CyberChef, start with this input:
-  
+
 ```text
 5qjCFbbcx5iGc65S
 ```
 
-  
+
 Use this recipe:
 
-  
+
 ```text
 MD5 --> To Hex
 ```
 
 This gives the 16-byte MD5 value used as the basis for the AES key.
- 
+
 ### Step 2 - Build the AES Key
 
 Once the MD5 is obtained, the malware constructs a 32-byte key like this:
 
-  
+
 - bytes `0..15` = MD5
 - bytes `15..30` = MD5 again
 - byte `31` = `00`
-  
+
 This is important because it is not a simple `MD5 + MD5` concatenation.
 
 The second copy begins at byte 15, which creates an overlap.
 
-  
+
 For example, if the MD5 were:
-  
+
 ```text
 aa bb cc dd ee ff 11 22 33 44 55 66 77 88 99 00
 ```
 
   the final key would look like:
-  
+
 ```text
 aa bb cc dd ee ff 11 22 33 44 55 66 77 88 99 aa bb cc dd ee ff 11 22 33 44 55 66 77 88 99 00 00
 ```
-  
+
 In practice, the easiest approach is to calculate the final key outside CyberChef and then paste it into the AES operation.
 
-  
+
 ### Step 3 - Decrypt the Ciphertext in CyberChef
 
-  
+
 Now use the encrypted Host value:
-  
+
 ```text
 SWFLV/NRfIruczEj9oEeBxLtDTqqia3/zi4lSFoSssk=
 ```
 
   Use the following CyberChef recipe:
-  
+
 ```text
 From Base64
 
@@ -258,17 +246,17 @@ AES Decrypt
 Decode text
 ```
 
-  
+
 Configure AES Decrypt as follows:
-  
+
 - Mode: ECB
 - Key: derived 32-byte key
 - Key format: Hex
 - IV: empty
 - Padding: remove PKCS#7 padding if needed
-  
+
 If the correct key is used, the decrypted value resolves to the C2 host.
-  
+
 ```text
 8.tcp.cpolar[.]top
 ```
@@ -276,9 +264,9 @@ If the correct key is used, the decrypted value resolves to the C2 host.
 ![CyberChef decryption process showing AES-256-ECB configuration and recovered C2 host](cyberchef_xworm_host_decrypt.png)
 _Figure 5 — CyberChef decryption process showing AES-256-ECB configuration and recovered C2 host_
 
-  
+
 ## Automating Configuration Extraction
- 
+
 While the manual approach using CyberChef is useful to understand the decryption process, it does not scale when analyzing large numbers of samples.
 
 To address this, the full workflow was automated in the following tool:
@@ -339,7 +327,7 @@ The repository also includes a narrower supplementary rule for the exact V3.1 bu
 
 ### Quick Start
 
-  
+
 ```bash
 # Step 1 — check if the extractor will work on your sample
 
@@ -353,53 +341,53 @@ python3 xworm_extractor.py <sample.exe>
 
 If the YARA rule produces **no output**, the extractor will not work on that sample (see [Limitations](#limitations)).
 ### Example Output
-  
+
 ```text
 
-  ╔══════════════════════════════════════════════════╗
+  ╔══════════════════════════════════════════════════╗
 
-  ║      XWorm Configuration Extractor               ║
+  ║      XWorm Configuration Extractor               ║
 
-  ║      Method : static / .NET #US stream parsing   ║
+  ║      Method : static / .NET #US stream parsing   ║
 
-  ╚══════════════════════════════════════════════════╝
+  ╚══════════════════════════════════════════════════╝
 
-  
 
-  File    : sample.exe
 
-  SHA-256 : cdde3b2650c951e774a8694208c0d151e91b40db5d21da3d790d88ebd702edec
+  File    : sample.exe
 
-  
+  SHA-256 : cdde3b2650c951e774a8694208c0d151e91b40db5d21da3d790d88ebd702edec
 
-  [✓] Configuration extracted successfully
 
-  
 
-  Field   Value
+  [✓] Configuration extracted successfully
 
-  ─────   ────────────────────────────────────────
 
-   Mutex   5qjCFbbcx5iGc65S
 
-  *Host    8.tcp.cpolar.top
+  Field   Value
 
-  *Port    14509
+  ─────   ────────────────────────────────────────
 
-   KEY     <123456789>
+   Mutex   5qjCFbbcx5iGc65S
 
-   SPL     <Xwormmm>
+  *Host    8.tcp.cpolar.top
 
-   USBNM   USB.exe
+  *Port    14509
 
-  
+   KEY     <123456789>
 
-  C2 endpoint : 8.tcp.cpolar.top:14509
+   SPL     <Xwormmm>
+
+   USBNM   USB.exe
+
+
+
+  C2 endpoint : 8.tcp.cpolar.top:14509
 ```
 
-  
+
 ### Limitations
-  
+
 Both tools share the same constraints:
 
 | Condition | Behaviour |
@@ -412,28 +400,30 @@ Both tools share the same constraints:
 
 > The YARA rule acts as a compatibility gate: if it does not match, the extractor is not expected to succeed.
 
-  
+
 ## Infrastructure Analysis (Cross-Sample Observations)
 
-To analyze infrastructure at scale, the extractor was executed across a dataset of 100+ XWorm samples, recovering one C2 endpoint per sample. The results were then aggregated and deduplicated.
+To build the dataset, the compatibility rule was run as a VirusTotal Retrohunt, which returned more than 100 matching samples. The extractor was then executed across them, recovering one C2 endpoint per sample, and the results were aggregated and deduplicated.
 
-  
+The Retrohunt matches span XWorm V5.x to V7.x, and the walkthrough sample is V3.1, so the configuration scheme the rule targets has stayed stable from V3.1 to V7.x.
+
+
 
 ```bash
 for f in *; do
 
-    file "$f" | grep -q "PE32" && \
+    file "$f" | grep -q "PE32" && \
 
-    python3 xworm_extractor.py "$f" 2>/dev/null | \
+    python3 xworm_extractor.py "$f" 2>/dev/null | \
 
-    grep "C2 endpoint" | cut -d':' -f2- | xargs
+    grep "C2 endpoint" | cut -d':' -f2- | xargs
 
 done | sort | uniq
 ```
 
-  
+
 ### Observed Infrastructure and Builder Patterns
-  
+
 The extracted configuration data and builder artifacts reveal consistent patterns not only in infrastructure usage, but also in how the malware is built, distributed, and operated across campaigns.
 
 | Category | Description | Examples | Implication |
@@ -454,11 +444,11 @@ The observed patterns indicate that XWorm operates as a commodity malware ecosys
 
 This model enables:
 
-  
-- Rapid provisioning and rotation of C2 infrastructure  
-- Distribution through publicly available builders and forks  
-- Minimal operator effort through reuse of default configurations  
-- Evasion of static detection via dynamic DNS and tunneling services  
+
+- Rapid provisioning and rotation of C2 infrastructure
+- Distribution through publicly available builders and forks
+- Minimal operator effort through reuse of default configurations
+- Evasion of static detection via dynamic DNS and tunneling services
 
 As a result, individual IOCs age quickly. Detection holds up better when it targets what the builds share: the configuration scheme (as the compatibility rule above does), the infrastructure services they rely on, and their behavior on the host.
 

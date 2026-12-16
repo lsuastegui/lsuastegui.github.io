@@ -18,14 +18,14 @@ image:
   path: cover.png
   alt: "ScreenConnect infrastructure graph with Telegram and MSI nodes"
 
---- 
+---
 
 > **Updated 2026-12-16.** Revised the confidence of several assessments, corrected the SafeBoot and MSI build claims (both are default ScreenConnect behavior), and added a confidence summary and references.
 {: .prompt-info }
 
 ## Key Findings
 
-  
+
 
 - Telegram-based operator telemetry
 - Self-hosted ScreenConnect deployment
@@ -35,19 +35,19 @@ image:
 - RSA modulus-based infrastructure pivoting
 - Default ScreenConnect SafeBoot registration, which keeps access in Safe Mode with Networking
 
-  
+
 
 ## Introduction
 
 This investigation started from a malicious VBS script hosted on an exposed Internet-facing system:
 
-  
+
 
 ```text
 http[:]//96.126.176.23/screen/panel1.vbs
 ```
 
-  
+
 ![Contents of the panel1.vbs dropper script](panel1.png){: width="700" }
 
   At first glance, the sample looked fairly typical:
@@ -56,14 +56,14 @@ http[:]//96.126.176.23/screen/panel1.vbs
 - PowerShell execution
 - MSI download
 - remote access deployment
-  
+
 However, the script immediately exposed something operationally interesting:
 
 - a hardcoded Telegram bot token,
 - a Telegram chat ID,
 - and a direct MSI delivery URL.
 
-  
+
 
 The VBS downloaded a ScreenConnect MSI package from:
 
@@ -84,9 +84,9 @@ The script then collected:
 - operating system,
 - public IP address,
 - execution timestamp,
-  
+
 and sent the information directly to a Telegram bot controlled by the operator.
-  
+
 The notification string embedded in the script was:
 
 ```text
@@ -101,23 +101,23 @@ At this stage, the malware family itself was still unknown. However, several thi
 - and a fully automated infection workflow.
 
 More importantly, the script exposed operational infrastructure immediately:
- 
+
 - delivery server,
 - Telegram bot,
 - and operator telemetry.
 
   Rather than focusing exclusively on the payload itself, the investigation quickly shifted toward understanding:
-  
+
 - who was operating the infrastructure,
 - how the deployment was managed,
 - and whether the exposed operational artifacts could be used to pivot further.
 
-  
+
 
 ## Telegram Investigation
 
 The embedded Telegram bot token allowed direct interaction with the Telegram Bot API.
-  
+
 The first step was validating whether the bot was still active:
 
 ```text
@@ -131,19 +131,19 @@ The bot responded successfully:
 ```text
 {
 
-  "ok": true,
+  "ok": true,
 
-  "result": {
+  "result": {
 
-    ...
+    ...
 
-    "first_name": "(New_Screen)",
+    "first_name": "(New_Screen)",
 
-    "username": "newscreennnbot"
+    "username": "newscreennnbot"
 
-    ...
+    ...
 
-  }
+  }
 
 }
 ```
@@ -163,7 +163,7 @@ curl https://api.telegram.org/bot<TOKEN>/getUpdates
 ![Telegram Bot API getUpdates response with pending operator messages](getupdates.png){: width="700" }
 
 Surprisingly, the bot was operating in polling mode rather than webhook mode.
-  
+
 This was confirmed through:
 
 ```text
@@ -175,23 +175,23 @@ Response:
 ```text
 {
 
-  "ok": true,
+  "ok": true,
 
-  "result": {
+  "result": {
 
-    "url": "",
+    "url": "",
 
-    "has_custom_certificate": false,
+    "has_custom_certificate": false,
 
-    "pending_update_count": 20
+    "pending_update_count": 20
 
-  }
+  }
 
 }
 ```
 
 This meant Telegram itself was buffering operator interactions and pending messages.
-  
+
 The retrieved updates exposed a Telegram account interacting manually with the bot:
 
 - Username: @temo_15
@@ -209,13 +209,13 @@ Observed messages included:
 ```
 
 The interaction pattern appeared manual rather than automated.
- 
+
 At this point there still was not enough evidence to directly attribute the account to the operator. Anyone who knows a bot's username can message it, so an account in `getUpdates` is not necessarily the operator; the link would only be strong if its user ID matched the chat ID hardcoded in the VBS. However, one detail became important later in the investigation:
 
 ```text
 temo
 ```
-  
+
 ## Infrastructure Pivoting
 
 The next phase focused on infrastructure correlation.
@@ -235,9 +235,9 @@ port:3389 "FQDN: temo"
 ```
 
 ![Shodan results for RDP hosts exposing the TEMO target name](shodan_1.png){: width="700" }
-  
+
 ![Censys results for hosts reusing the TEMO naming convention](censys.png){: width="700" }
-  
+
 This quickly revealed exposed RDP infrastructure reusing the same naming convention.
 One of the identified systems exposed the following NTLM metadata:
 
@@ -248,7 +248,7 @@ NetBIOS Computer Name: TEMO
 DNS Domain Name: temo
 FQDN: temo
 ```
-  
+
 The same host also exposed a self-signed TLS certificate:
 
 ```text
@@ -257,13 +257,13 @@ Subject: CN=temo
 ```
 
 This was the first overlap between:
-  
+
 - Telegram telemetry,
 - infrastructure naming,
 - and exposed remote administration services.
- 
+
 Further investigation identified two systems of interest.
-  
+
 ## Delivery Infrastructure
 
 ```text
@@ -271,9 +271,9 @@ Further investigation identified two systems of interest.
 ```
 
 ![Shodan host details for the delivery server 96.126.176.23](shodan_3.png){: width="700" }
- 
+
 This host served the initial malicious VBS payload and exposed:
-  
+
 - RDP,
 - Windows 11,
 - matching TEMO NTLM metadata,
@@ -288,8 +288,8 @@ This host served both the VBS and the MSI, so its role as delivery infrastructur
 ```
 
 ![Shodan host details for the related RDP host 45.94.80.250](shodan_2.png){: width="700" }
- 
-This host exposed: 
+
+This host exposed:
 
 - RDP only,
 - Windows Server 2022,
@@ -302,20 +302,20 @@ At this point the investigation had evolved far beyond simple malware triage and
 
 ## Transitioning From Infrastructure to Payload Analysis
 
-By this point in the investigation, several things had already become clear: 
+By this point in the investigation, several things had already become clear:
 
 - the operation relied on Telegram-based telemetry,
 - the payload was being delivered from self-hosted infrastructure,
 - and the identifier `TEMO` repeatedly appeared across:
-  - Telegram activity,
-  - RDP metadata,
-  - self-signed certificates,
-  - and exposed infrastructure.
-  
+  - Telegram activity,
+  - RDP metadata,
+  - self-signed certificates,
+  - and exposed infrastructure.
+
 However, the MSI payload itself still had not been fully analyzed.
 
 At first glance, the installer looked relatively small and unsophisticated. Extracting the MSI tables showed where the malicious part actually lives.
-  
+
 Most notably:
 
 - the binaries themselves were legitimate,
@@ -328,7 +328,7 @@ Instead, the package is consistent with a stock client installer generated by a 
 
 
 ## Initial MSI Triage
-  
+
 Basic triage identified the payload as a Windows Installer package:
 
 | Field | Value |
@@ -338,19 +338,19 @@ Basic triage identified the payload as a Windows Installer package:
 | Build Tool | `WiX Toolset 3.11` |
 | Vendor | `ScreenConnect Software` |
 
-  
+
 MSI SHA256:
-  
+
 ```text
 7186fd91cf080ca01c0cf53f90efce2be374030fdaade9cb57ca60e2882a68aa
 ```
 
 The installer itself was unsigned. This is expected: Microsoft notes that on-premises ScreenConnect MSI installers are unsigned by default. The `ProductVersion` (19.6) is an old release; I did not determine whether the operator's server is a licensed or a cracked copy, although Acronis has also reported cracked ScreenConnect installers in criminal use.
-  
+
 However, after extracting the embedded binaries, something immediately stood out:
 the primary ScreenConnect executables carried intact and cryptographically valid ConnectWise signatures.
 This changed the direction of the investigation.
-  
+
 
 ## Authenticode Analysis
 
@@ -380,16 +380,16 @@ The signing certificate belonged to:
 ```text
 ConnectWise, LLC
 ```
-  
+
 with DigiCert-backed code signing and a valid timestamp chain.
 
 This meant the attack did not rely on:
- 
+
 - PE patching,
 - binary trojanization,
 - or Authenticode stuffing.
 
-Instead, the operator preserved the legitimate signed binaries entirely unchanged.  
+Instead, the operator preserved the legitimate signed binaries entirely unchanged.
 
 This is an important distinction. In the EvilConwi activity documented by G DATA, attackers stored their configuration in the certificate table of the signed executable (Authenticode stuffing), which leaves the signature valid. This sample does not do that: the configuration lives in the MSI Property table, which is where on-premises ScreenConnect installers carry it by default.
 
@@ -405,14 +405,14 @@ msiinfo export panel1.msi Property
 This exported the complete MSI Property table directly from the installer database.
 
 Several fields immediately stood out:
-  
+
 | Property       | Value                                   |
 | -------------- | --------------------------------------- |
 | `ProductName`  | ScreenConnect Client (e68408845a66f329) |
 | `SERVICE_NAME` | ScreenConnect Client (e68408845a66f329) |
 | `URL_SCHEME`   | sc-e68408845a66f329                     |
 | `UpgradeCode`  | {B66A86DE-5FAB-8B51-E684-08845A66F329}  |
-  
+
 The identifier:
 
 ```text
@@ -425,10 +425,10 @@ appeared repeatedly throughout the installer:
 - service name,
 - URI scheme,
 - and upgrade identifiers.
-  
+
 This is consistent with an identifier tied to the operator's ScreenConnect server instance rather than to this victim, which makes it a useful pivot.
 
-  
+
 
 ## Reconstructing the C2 Configuration
 
@@ -468,14 +468,14 @@ If the server at:
 
 goes offline, the client has no other host to reach. I did not test this behavior.
 
-  
+
 
 ## RSA Public Key Extraction
 
 The `k=` parameter embedded inside the MSI contained a Microsoft CryptoAPI PUBLICKEYBLOB.
-  
+
 After extraction and decoding, the installer was found to carry a unique RSA-2048 public key associated with the operator-controlled ScreenConnect server.
-  
+
 The modulus SHA256 was calculated as:
 
 ```text
@@ -484,34 +484,34 @@ eb09aa3594fbfd90f0afae7813fdb120d64259ab10b438d98ad23890a5852d9e
 
 Unlike IP-based indicators, the embedded RSA modulus remains stable across infrastructure changes and represents a significantly more durable hunting pivot.
 
-  
+
 Why this matters:
- 
+
 - every ScreenConnect server generates its own RSA key pair,
 - every client installer generated by that server carries the matching public key,
 - and the modulus remains stable even if infrastructure changes later.
 
 In practice, another installer carrying the same RSA modulus would very likely come from the same ScreenConnect server.
 
-At the time of analysis: 
+At the time of analysis:
 
 - no VirusTotal matches,
 - no OTX matches,
 - no MalwareBazaar matches,
 - and no public indexing existed for either:
-    - the RSA modulus,
-    - or the session identifier.
+    - the RSA modulus,
+    - or the session identifier.
 
 The absence is consistent with a low-volume deployment, private infrastructure or a previously unreported campaign, but it does not prove any of them.
-  
+
 ## Persistence Mechanisms
 
 The installer configured several persistence mechanisms automatically.
 
 The most notable were:
-  
+
 ### Windows Service Installation
-  
+
 The MSI created an auto-start service:
 
 ```text
@@ -519,9 +519,9 @@ ScreenConnect Client (e68408845a66f329)
 ```
 
 configured for persistent unattended access.
-  
+
 ### Safe Mode Persistence
-  
+
 The installer also added:
 
 ```text
@@ -532,10 +532,10 @@ allowing the client to run even in Safe Mode with Networking.
 
 This is standard ScreenConnect behavior, not a choice by the operator: the client registers its service under `SafeBoot\Network` so technicians can reboot a machine into Safe Mode with Networking and keep the session. It still matters for responders, because booting into Safe Mode with Networking does not cut the operator's access.
 
-  
+
 
 ### Custom URL Scheme
-  
+
 The MSI registered:
 
 ```text
@@ -544,9 +544,9 @@ sc-e68408845a66f329://
 
 as a custom URI handler capable of relaunching the client. This is also part of a standard ScreenConnect client install.
 
- 
+
 ## Tradecraft Assessment
-  
+
 The operator workflow is consistent with:
 
 1. Running a self-hosted ScreenConnect server (19.6)
@@ -555,7 +555,7 @@ The operator workflow is consistent with:
 4. Installing the client silently through the VBS
 5. Receiving infection telemetry through Telegram
 
-  
+
 This approach provides several advantages for the operator:
 
 - valid signed binaries,
@@ -577,7 +577,7 @@ Nothing here required modifying ScreenConnect. The operator abused a legitimate 
 
 
 ## Key IOCs
-  
+
 ### Delivery Infrastructure
 
 | Type | Value |
