@@ -84,7 +84,8 @@ _Figure 2. `Dо` is the largest function in `main` (10,784 bytes). It renders as
 | `dll_mi_main`  | Downloads `%APPDATA%\lib.dll` and calls an exported function |
 | `dll_rundll32` | Downloads `%APPDATA%\lib.dll` and runs it with rundll32      |
 
-Only the `ps1` mode was executed in the lab. The other four are described from static analysis.
+> **Scope.** Only the `ps1` mode was executed in the lab. The other four are described from static analysis.
+{: .prompt-info }
 
 ### The frontend and the exit survey
 
@@ -119,7 +120,8 @@ If `GetCont` or `IsE` fail, the config is cleared and `Dо` later does nothing. 
 
 The code then calls `strings.Trim(value, "fa2af")`. `Trim` treats its second argument as a set of characters, not a prefix, so it also strips any leading or trailing `f`, `a` or `2` from the URL itself. The emulator has to serve a base URL that does not start or end with those characters.
 
-When I visited the invite on December 8, 2026, it showed a generic "group chat" page with no description. The invite had been revoked, so the real C2 value is unknown.
+> **Not recovered.** When I visited the invite on December 8, 2026, it showed a generic "group chat" page with no description. The invite had been revoked, so the real C2 value is unknown.
+{: .prompt-warning }
 
 ![Revoked Telegram invite page](wl_img_5.png)
 _Figure 5. The dead-drop invite on December 8, 2026: a generic group chat page with no description._
@@ -266,7 +268,8 @@ _Figure 11. Procmon process tree: the outer PowerShell (PID 6332) carries the du
 ![wl_emu_proof.txt written by the payload](wl_img_11.png)
 _Figure 12. Proof of execution written by the harmless payload._
 
-This run covers the loader's own chain, from dead drop to payload execution. It does not cover the later stages Unit 42 describes, which depend on payloads I do not have.
+> **Scope.** This run covers the loader's own chain, from dead drop to payload execution. It does not cover the later stages Unit 42 describes, which depend on payloads I do not have.
+{: .prompt-info }
 
 ## Same family, new build
 
