@@ -2,6 +2,7 @@
 title: Bringing WailsLoader Back Without Its C2
 description: Reconstructing the C2 protocol of a dormant WailsLoader build and emulating it in a lab to run its full infection chain, with detections built from what it revealed.
 date: 2026-12-15
+pin: true
 categories:
   - Malware Analysis
 tags:

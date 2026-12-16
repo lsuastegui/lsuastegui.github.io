@@ -2,6 +2,7 @@
 title: "Anatomy of a DLL Sideloading Attack (Part 1), From an Innocent DLL to an Encrypted Payload"
 description: "A step-by-step teardown of a DLL sideloading loader: how a harmless-looking DLL decrypts an AES-256 payload hidden in ccache.dat, and how to recover it without running anything."
 date: 2026-12-02
+pin: true
 categories:
   - Malware Analysis
 tags:
