@@ -5,9 +5,9 @@ date: 2026-12-08
 categories:
   - Malware Analysis
 tags:
-  - DLLSideloading
-  - Sliver
-  - Unpacking
+  - dll-sideloading
+  - sliver
+  - unpacking
 media_subpath: /assets/img/posts/2026-12-08-anatomy-of-a-dllsideloading-2
 image:
   path: cover.png

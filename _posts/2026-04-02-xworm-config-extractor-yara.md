@@ -5,8 +5,8 @@ date: 2026-04-02
 categories:
   - Malware Analysis
 tags:
-  - XWorm
-  - ConfigExtraction
+  - xworm
+  - config-extraction
 media_subpath: /assets/img/posts/2026-04-02-xworm-config-extractor-yara
 image:
   path: cover.png

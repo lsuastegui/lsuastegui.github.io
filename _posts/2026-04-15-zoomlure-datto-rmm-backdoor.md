@@ -5,8 +5,8 @@ date: 2026-04-15
 categories:
   - Threat Research
 tags:
-  - RMMAbuse
-  - Phishing
+  - rmm-abuse
+  - phishing
 media_subpath: /assets/img/posts/2026-04-15-zoomlure-datto-rmm-backdoor
 image:
   path: cover.png
