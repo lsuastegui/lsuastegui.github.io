@@ -1,6 +1,6 @@
 ---
 
-title: "ScreenConnect Abuse Case Study: From Telegram Telemetry to Infrastructure Pivoting"
+title: "ScreenConnect Abuse Case Study, From Telegram Telemetry to Infrastructure Pivoting"
 
 description: "A case study covering the investigation of a malicious ScreenConnect deployment, Telegram-based operator telemetry, infrastructure pivoting, and MSI forensic reconstruction"
 

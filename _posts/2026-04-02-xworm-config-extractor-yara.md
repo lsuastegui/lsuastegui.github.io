@@ -1,5 +1,5 @@
 ---
-title: "XWorm Config Extraction: Decrypting C2 Settings from the .NET"
+title: "Decrypting XWorm's C2 Configuration from the .NET #US Stream"
 description: Static analysis of XWorm's configuration storage and AES key derivation, a manual decryption walkthrough in CyberChef, and a config extractor with a YARA compatibility rule that matched 100+ samples in VirusTotal Retrohunt
 date: 2026-04-02
 categories:

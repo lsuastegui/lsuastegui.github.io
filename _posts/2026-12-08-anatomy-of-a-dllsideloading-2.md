@@ -1,5 +1,5 @@
 ---
-title: "Anatomy of a DLL Sideloading Attack (Part 2): Unpacking a garbled Sliver implant"
+title: "Anatomy of a DLL Sideloading Attack (Part 2), Unpacking a Garbled Sliver Implant"
 description: "Peeling the rest of the chain: SGN shellcode unpacked by emulation, a reflective loader, and a garble-obfuscated Sliver implant whose C2 address is traced through the code and confirmed at runtime."
 date: 2026-12-08
 categories:

@@ -1,5 +1,5 @@
 ---
-title: "Anatomy of a DLL Sideloading Attack: From an Innocent DLL to an Encrypted Payload (Part 1)"
+title: "Anatomy of a DLL Sideloading Attack (Part 1), From an Innocent DLL to an Encrypted Payload"
 description: "A step-by-step teardown of a DLL sideloading loader: how a harmless-looking DLL decrypts an AES-256 payload hidden in ccache.dat, and how to recover it without running anything."
 date: 2026-12-02
 categories:
@@ -224,5 +224,5 @@ The first stage boils down to one sentence: a sideloaded DLL reads `ccache.dat`,
 
 In Part 2 we follow the jump: the self-decrypting shellcode, how to let it unpack inside an emulator instead of reversing it by hand, the reflective loader that maps a full Go executable in memory, and how we identified that executable as a garbled Sliver implant.
 
-Part 2, [*Unpacking a garbled Sliver implant*](/posts/anatomy-of-a-dllsideloading-2/)
+Part 2, [*Unpacking a Garbled Sliver Implant*](/posts/anatomy-of-a-dllsideloading-2/)
 
