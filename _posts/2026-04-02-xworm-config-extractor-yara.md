@@ -73,7 +73,8 @@ Key observations:
 - Language: VB.NET  
 - Internal name: `XClient.exe`  
 - CLR version: v4.0  
-- No packing or obfuscation detected  
+- No packing or obfuscation detected
+- SHA-256: `cdde3b2650c951e774a8694208c0d151e91b40db5d21da3d790d88ebd702edec`
 
   
 
@@ -109,7 +110,7 @@ Several important indicators are immediately visible:
 | `PING! CLOSE uninstall update`   |
 | `Select * from AntivirusProduct` |
   
-These strings confirm the malware family and version (XWorm V3.1), the presence of a command-based C2 protocol, the use of PowerShell for execution, and antivirus enumeration via WMI.
+These strings confirm the malware family and version (XWorm V3.1), the presence of a command-based C2 protocol, and antivirus enumeration via WMI.
 
 More importantly, the stream also contains the following values:
 
@@ -269,7 +270,7 @@ Configure AES Decrypt as follows:
 If the correct key is used, the decrypted value resolves to the C2 host.
   
 ```text
-8.tcp.cpolar.top
+8.tcp.cpolar[.]top
 ```
 
 ![CyberChef decryption process showing AES-256-ECB configuration and recovered C2 host](cyberchef_xworm_host_decrypt.png)
@@ -292,6 +293,49 @@ The repository contains two files:
 | `xworm_extractor_compatible.yar` | Detects samples the extractor can handle |
 
 The YARA rule determines whether a sample implements the configuration scheme required by the extractor before execution.
+
+### The compatibility rule
+
+The rule requires the .NET metadata signature, the crypto classes used by the decryption routine (`RijndaelManaged`, `MD5CryptoServiceProvider`), the `AlgorithmAES` and `ClientSocket` names, the `USBNM` setting, and a combination of XWorm command strings from the `#US` stream:
+
+```text
+rule XWorm_Extractor_Compatible {
+    meta:
+        description   = "XWorm — AES-256-ECB/MD5 encrypted config, compatible with xworm_extractor.py"
+        author        = "Luis Suastegui"
+        date          = "2026-04-02"
+        sample_sha256 = "cdde3b2650c951e774a8694208c0d151e91b40db5d21da3d790d88ebd702edec"
+    strings:
+        $bsjb = { 42 53 4A 42 }  // "BSJB"
+
+        $s_algo_aes    = "AlgorithmAES" ascii fullword
+        $s_rijndael    = "RijndaelManaged" ascii fullword
+        $s_md5         = "MD5CryptoServiceProvider" ascii fullword
+        $s_usbnm       = "USBNM" ascii fullword
+        $s_client_sock = "ClientSocket" ascii fullword
+
+        $us_version    = "XWorm" wide
+        $us_ping       = "PING!" wide
+        $us_uninstall  = "uninstall" wide
+        $us_pcshutdown = "PCShutdown" wide
+        $us_startddos  = "StartDDos" wide
+    condition:
+        uint16(0) == 0x5A4D
+        and filesize >= 20KB and filesize < 500KB
+        and $bsjb
+        and $s_algo_aes and $s_rijndael and $s_md5
+        and $s_usbnm and $s_client_sock
+        and (
+            ($us_version and $us_ping)
+            or ($us_version and $us_uninstall)
+            or ($us_version and $us_pcshutdown)
+            or ($us_version and $us_startddos)
+            or ($us_ping and $us_uninstall and $us_pcshutdown)
+        )
+}
+```
+
+The repository also includes a narrower supplementary rule for the exact V3.1 build analyzed here.
 
 ### Quick Start
 
@@ -396,10 +440,10 @@ The extracted configuration data and builder artifacts reveal consistent pattern
 |---|---|---|---|
 | Tunneling Services | Use of third-party NAT traversal services to expose local services | cpolar, pinggy, localto, portmap.host, ply.gg | Bypasses NAT/firewalls and enables rapid deployment |
 | Dynamic DNS (DDNS) | Domains resolving to frequently changing IP addresses | duckdns.org, bounceme.net, ddns.com.br | Enables IP rotation and persistence |
-| Randomized Subdomains | High-entropy or auto-generated hostnames | q4k7uphvys.localto.net, g6rfsuscw9.localto.net | Indicates automated infrastructure provisioning |
+| Randomized Subdomains | High-entropy or auto-generated hostnames | q4k7uphvys.localto[.]net, g6rfsuscw9.localto[.]net | Indicates automated infrastructure provisioning |
 | Public Platforms | Use of legitimate services for staging or configuration delivery | pastebin.com | Adds indirection and complicates detection |
 | Version Distribution | Multiple XWorm versions observed across samples | V5.x, V6.x, V7.x | Indicates dataset spans multiple campaigns and timeframes |
-| Builder Attribution | References to builder sources and forks | c3lestial.fun, celestialproject.org, XHubTools | Suggests distribution through underground communities and builder reuse |
+| Builder Attribution | References to builder sources and forks | c3lestial[.]fun, celestialproject[.]org, XHubTools | Suggests distribution through underground communities and builder reuse |
 | Operator Identifiers | Custom or user-defined values | PLEINPLEIN777, Hassanat, DDD | May reflect operator aliases, campaign names, or test artifacts |
 | Default Values | Common builder defaults reused across samples | USB.exe, Bind, TEST | Indicates low customization and widespread use of stock configurations |
 | Masquerading | Names mimicking legitimate processes or system components | Windows Defender Firewall, ms-update.exe | Basic evasion through deceptive naming |
@@ -416,4 +460,10 @@ This model enables:
 - Minimal operator effort through reuse of default configurations  
 - Evasion of static detection via dynamic DNS and tunneling services  
 
-As a result, traditional IOC-based detection is largely ineffective. Detection strategies should instead focus on behavioral patterns, infrastructure usage, and configuration artifacts shared across samples.
+As a result, individual IOCs age quickly. Detection holds up better when it targets what the builds share: the configuration scheme (as the compatibility rule above does), the infrastructure services they rely on, and their behavior on the host.
+
+## References
+
+- Malpedia, XWorm: <https://malpedia.caad.fkie.fraunhofer.de/details/win.xworm>
+- Palo Alto Networks Unit 42, dotnetfile (.NET header parser, source of `dotnetfile_dump.py`): <https://github.com/pan-unit42/dotnetfile>
+- Extractor and YARA rule: <https://github.com/lsuastegui/xworm-config-extractor-yara>
