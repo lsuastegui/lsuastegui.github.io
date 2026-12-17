@@ -290,7 +290,7 @@ The two comparison builds were also covered in [a report](https://shreethaar.git
 
 `Decrypt` (576 bytes), `AddrFromKey` (160 bytes) and `sendNotify` (448 bytes) are identical in size between AdPayWorks and 2FA Code Engine, and AdPayWorks already carries the `expectd` and `enc` strings. Each build has its own key and its own Telegram invite. The newer build adds `/changelog` and `/faq` and replaces `CheckCompatibilities` with `failureIF` and `checkup`.
 
-The Telegram invite, the `fa2af` marker, the hardcoded address and the key are not listed in the Unit 42 note. The next post follows these differences across more builds found with the hunting rules.
+The Telegram invite, the `fa2af` marker, the hardcoded address and the key are not listed in the Unit 42 note. [The next post](/posts/FollowingWailsLoader/) follows these differences across more builds found with the hunting rules.
 
 ## Detections
 
@@ -415,7 +415,7 @@ The C2 base domain for this build is unknown, because the dead drop was revoked 
 
 With its dead drop revoked, the 2FA Code Engine loader looks like a working authenticator and nothing more. Everything needed to wake it up was in the binary: a Telegram dead drop with a new `fa2af` marker, a C2 path built from two Ethereum-style addresses, an AES-256-GCM key derived from the same embedded constant, and a JSON envelope that was only visible in a Go type descriptor. Rebuilding those pieces in an emulator let the loader run its full `ps1` chain in the lab, which exposed a nested PowerShell launch that static analysis alone would not have shown.
 
-The next post uses the hunting rules from this analysis to follow the family across its builds.
+[The next post](/posts/FollowingWailsLoader/) uses the hunting rules from this analysis to follow the family across its builds.
 
 ## Lessons learned
 

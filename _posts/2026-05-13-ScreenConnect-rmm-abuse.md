@@ -5,7 +5,7 @@ title: "ScreenConnect Abuse Case Study, From Telegram Telemetry to Infrastructur
 description: "A case study covering the investigation of a malicious ScreenConnect deployment, Telegram-based operator telemetry, infrastructure pivoting, and MSI forensic reconstruction"
 
 date: 2026-05-13
-
+published: false
 categories: [Threat Research]
 
 tags:
