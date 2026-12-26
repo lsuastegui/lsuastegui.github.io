@@ -166,7 +166,7 @@ The OXLoader run shows why the flag matters. Before triage mode, gpt-oss called 
 
 Both reports below are the public PDF editions produced by gpt-oss:20b. One asked for a human, the other closed on its own, and both contain mistakes that validation could not catch.
 
-You can download both reports as they came out of the pipeline, unedited and mistakes included: [task 30 (PDF)](/assets/img/posts/2026-12-28-ALocalLLMasSandbox/task-30-triage-report.pdf) and [task 35 (PDF)](/assets/img/posts/2026-12-28-ALocalLLMasSandbox/task-35-triage-report.pdf). Only the public redaction described above was applied.
+You can download both reports as they came out of the pipeline, unedited and mistakes included: [task 30 (PDF)](/assets/img/posts/2026-12-26-ALocalLLMasSandbox/task-30-triage-report.pdf) and [task 35 (PDF)](/assets/img/posts/2026-12-26-ALocalLLMasSandbox/task-35-triage-report.pdf). Only the public redaction described above was applied.
 
 ### Task 30, a stealer that also mines
 
