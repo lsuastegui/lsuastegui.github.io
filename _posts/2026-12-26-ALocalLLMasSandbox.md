@@ -1,7 +1,7 @@
 ---
 title: A Local LLM as Sandbox Triage, Not as Analyst
 description: How I added a local gpt-oss:20b triage step to CAPEv2, what stopped its hallucinations, and where it still needs an analyst.
-date: 2026-12-28
+date: 2026-12-26
 categories:
   - Malware Analysis
 tags:
