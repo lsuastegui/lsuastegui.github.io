@@ -2,6 +2,7 @@
 title: From a Playable MP4 to a Plaintext C2, StormStealer Part 1
 description: StormStealer hides its dropper in a playable MP4. This post extracts it, maps the CH builder behind it, reconstructs the plaintext C2 protocol and hunts the builder's other payloads, with tested YARA, Suricata and Sigma rules.
 date: 2027-01-01
+pin: true
 categories:
   - Malware Analysis
 tags:
