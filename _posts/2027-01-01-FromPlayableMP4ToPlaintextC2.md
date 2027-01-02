@@ -5,7 +5,7 @@ date: 2027-01-01
 categories:
   - Malware Analysis
 tags:
-  - stormStealer
+  - stormstealer
   - infostealer
   - detection-engineering
 media_subpath: /assets/img/posts/2027-01-01-FromPlayableMP4ToPlaintextC2
@@ -69,15 +69,15 @@ _Figure 2. VirusTotal summary of `cF2PROTEctION.Exe` (41/68 at capture time)._
 
 ### Timeline
 
+- 2026-10-07: the oldest CH builder script found by the Retrohunt, delivering NetSupport Manager.
 - 2026-11-11 22:52:44 UTC: PE timestamp of `cF2PROTEctION.Exe`.
+- 2026-11-16: the oldest PE with the same crypter.
 - 2026-11-17 19:55 UTC: the PE is first submitted to VirusTotal.
 - 2026-11-17 19:59 UTC: a VirusTotal sandbox run records live C2 traffic (the capture used in this post).
-- 2026-10-07: the oldest CH builder script found by the Retrohunt, delivering NetSupport Manager.
-- 2026-11-16: the oldest PE with the same crypter.
 - 2026-11-18 to 2026-11-25: the MP4 and 29 Python scripts that embed the PE reach VirusTotal.
 - 2026-12-08: Point Wild publishes its report.
 
-The PE timestamp can be forged, so it is a lower bound at best. The other dates are VirusTotal observations, not infection dates.
+The PE timestamp can be forged, so it is weak evidence of the build date. The other dates are VirusTotal observations, not infection dates.
 
 ## The MP4 carrier
 
@@ -169,7 +169,7 @@ The build ships with options that this campaign left off. They matter for detect
 
 ### Watching it run, defanged
 
-To test the Sigma rules without running the stealer, `ch_defang.py` rebuilt the dropper with one change: `hostname.exe` replaces the payload in `_CH_FILES`. The rest of the code is byte-identical, which `ch_source.py diff` confirms. The run used an offline Windows 11 VM, a standard user, Sysmon and Process Monitor.
+To test the Sigma rules without running the stealer, `ch_defang.py` rebuilt the dropper with one change: `hostname.exe` replaces the payload in `_CH_FILES`. The rest of the code is byte-identical, which `ch_source.py diff` confirms. The run used an offline Windows 11 VM, a non-elevated session (Medium integrity), Sysmon and Process Monitor.
 
 ![Process Monitor file writes by python.exe](FPM_img_4.png)
 _Figure 4. Process Monitor, file activity of `python.exe` during the defanged run: working folders, `runtime\worker.py`, the Startup VBS, the payload in `Public\Videos`, the marker, Process Create and the marker again._
@@ -177,15 +177,15 @@ _Figure 4. Process Monitor, file activity of `python.exe` during the defanged ru
 ![Process Monitor process tree](FPM_img_5.png)
 _Figure 5. Process tree: `python.exe` starts `cF2PROTEctION.Exe` from `C:\Users\Public\Videos`. In the defanged run the payload slot carries `hostname.exe` (Hostname APP)._
 
-![Startup VBS content, Run key and self-deletion check](FPM_img_6.png)
-_Figure 6. The Startup VBS runs the persisted `worker.py` with a hidden window; the Run key stays empty and the original script is gone._
+![Startup VBS content and empty Run key](FPM_img_6.png)
+_Figure 6. The Startup VBS runs the persisted `worker.py` with a hidden window; the Run key stays empty. The self-deletion is confirmed by Sysmon event 26 in Figure 7._
 
 Sysmon puts the whole sequence inside about 25 ms:
 
 | UTC time | Sysmon event | Detail |
 | --- | --- | --- |
 | 19:28:39.498 | 11 FileCreate | `...\.jd09ead98a0d\runtime\worker.py` |
-| 19:28:39.500 | 11 FileCreate | `...\Startup\phwblycxue.vbs` |
+| 19:28:39.502 | 11 FileCreate | `...\Startup\phwblycxue.vbs` |
 | 19:28:39.504 | 11 FileCreate | `C:\ProgramData\.ch_d3a67089e1a0` |
 | 19:28:39.511 | 1 ProcessCreate | `C:\Users\Public\Videos\cF2PROTEctION.Exe`, parent `python.exe` |
 | 19:28:39.520 | 11 FileCreate | Marker overwritten |
@@ -230,7 +230,7 @@ _Figure 8. Configuration request and the start of the plaintext response._
 
 ### Step 2, a plaintext configuration
 
-The server answers `200` with 68,372 bytes of plaintext. There is no encryption and no encoding. Fields are separated by `|` and records by `|*|`. The configuration lists what to collect and how:
+The server answers `200` with 68,372 bytes of plaintext. There is no encryption and no encoding. Fields are separated by `|`, entries inside a module by `||` and modules by `|||`. The `*` in `|*||` looks like a file mask, in the position where other entries carry `*.ldb,*.log`, and not part of the separator. The configuration lists what to collect and how:
 
 - Screenshot and system information, with the output file names (`Screen.jpg`, `SysInfo.txt`).
 - Chromium browsers (Chrome, Edge, Brave, Avast, Vivaldi, Opera, Opera GX, Yandex, Coc Coc, Chromium). Files include `Login Data`, `Web Data`, `Network\Cookies` and `Local State`, plus the keys `encrypted_key` and `app_bound_encrypted_key`.
@@ -267,6 +267,7 @@ The first upload is the stealer's own debug log, sent because the configuration 
 [5810203] AntiSandbox sleep done
 [5810203] InitializeC2 begin
 [5818343] [C2RAW] responseSize=68372
+...
 [5819562] [C2PARSE] fileConfigCount=46 ssid=1bec43219eb21ba0ce9d
 [5819562] [C2PARSE] ft[0] name=ScreenCapture enabled=1 paramCount=1
 ...
@@ -441,7 +442,7 @@ A one-year VirusTotal Retrohunt with the five YARA rules returned 46 unique file
 
 | Group | Files | First submitted | Rules matched | What they look like |
 | --- | --- | --- | --- | --- |
-| This chain | 4 | 2026-11-17 to 2026-11-24 | All five between them | `wp1.mp4`, stage 3, `worker.py`, the PE |
+| This chain | 4 | 2026-11-17 to 2026-11-24 | Four of the five between them (not `CH_Builder_NetSupport_INI_Hunt`) | `wp1.mp4`, stage 3, `worker.py`, the PE |
 | Builder scripts with a NetSupport INI match | 11 | 2026-10-07 to 2026-12-20 | `CH_Builder_Python`, `CH_Builder_NetSupport_INI_Hunt` | About 14.6 MB (one 34.7 MB); named `chk_<16 hex>.py`, `agent.py`, `host.py`, `runtime.py`, `worker.py`; 4 to 6 detections |
 | Other builder script | 1 | 2026-12-17 | `CH_Builder_Python` | 18.7 MB, `%TEMP%\chk_<16 hex>.py`, 2 detections |
 | Second PE with the same crypter | 1 | 2026-11-24 | `Crypter_Nov2026_Hunt` | 2.4 MB, `C:\Windows\2cf5xpt.exe`, 39/67 detections |
@@ -495,14 +496,13 @@ The Evidence column says how each technique is supported: seen in traffic or in 
 | Execution | T1059.001 PowerShell | Point Wild |
 | Execution | T1059.006 Python | Observed: the dropper is a Python script |
 | Execution | T1204 User Execution | Point Wild (fake verification page) |
-| Command and Control | T1219 Remote Access Tools | Other CH builds: NetSupport Manager client (Hunting) |
 | Persistence | T1547.001 Registry Run Keys / Startup Folder | Observed: VBS in the Startup folder. Run key fallback read in code |
-| Defense Evasion | T1027.003 Steganography | Observed: stage 3 inside the MP4 `uuid` box |
-| Defense Evasion | T1140 Deobfuscate/Decode Files or Information | Observed: XOR and gzip, then Base64 |
-| Defense Evasion | T1036.001 Invalid Code Signature | Observed: Authenticode copied from a Lenovo installer, invalid |
-| Defense Evasion | T1564.003 Hidden Window | Observed: `CREATE_NO_WINDOW`, `SW_HIDE`, VBS `Run ..., 0` |
-| Defense Evasion | T1070.004 File Deletion | Observed: the dropper deletes itself |
-| Defense Evasion | T1202 Indirect Command Execution | Code only: `forfiles` and `explorer /root`, disabled in this build |
+| Stealth | T1027.003 Steganography | Observed: stage 3 inside the MP4 `uuid` box |
+| Stealth | T1140 Deobfuscate/Decode Files or Information | Observed: XOR and gzip, then Base64 |
+| Stealth | T1036.001 Invalid Code Signature | Observed: Authenticode copied from a Lenovo installer, invalid |
+| Stealth | T1564.003 Hidden Window | Observed: `CREATE_NO_WINDOW`, `SW_HIDE`, VBS `Run ..., 0` |
+| Stealth | T1070.004 File Deletion | Observed: the dropper deletes itself |
+| Stealth | T1202 Indirect Command Execution | Code only: `forfiles` and `explorer /root`, disabled in this build |
 | Discovery | T1082 System Information Discovery | Observed: `SysInfo.txt` |
 | Discovery | T1057 Process Discovery | Observed: `processes.txt` |
 | Discovery | T1518.001 Security Software Discovery | Observed: AV field in `SysInfo.txt` |
@@ -511,6 +511,7 @@ The Evidence column says how each technique is supported: seen in traffic or in 
 | Credential Access | T1555.003 Credentials from Web Browsers | Configured: targets in the C2 configuration, no upload observed |
 | Command and Control | T1071.001 Web Protocols | Observed: HTTP on port 2356 |
 | Command and Control | T1571 Non-Standard Port | Observed: 2356 (2358 listed by VT) |
+| Command and Control | T1219 Remote Access Tools | Other CH builds: NetSupport Manager client (Hunting) |
 | Exfiltration | T1041 Exfiltration Over C2 Channel | Observed: `/upload/<session ID>` |
 
 ## IOCs
@@ -567,6 +568,8 @@ From the Retrohunt (CH builder builds and NetSupport infrastructure):
 | Config value | `licensee=NSM1234` | NetSupport licence in all 11 builds | Extracted `NSM.lic` |
 | SHA-256 | `ce2088ede2697a9eece6a0d0f8a103b9810729c1610e0b14f0c2bcd28c95c0b8` | `cpsetup_*.exe`, same crypter | VirusTotal Retrohunt |
 | SHA-256 | `1eafb6cb2698a43e317c9c3c0a386d70581089cb7e5993a61d086407ed1f64a9` | `cpsetup_*.exe`, same crypter | VirusTotal Retrohunt |
+| SHA-256 | `e8d489c3086496ee53c43349f84b099863d8d92ab5336be320d32577e39573d0` | `worker.js`, execution parent of `1eafb6cb…` | VirusTotal relations |
+| SHA-256 | `25765837482fd6127c05cdcae7f468e53dab46bed16fffa35d20d9295459bb1f` | `VoclaSetup.exe`, execution parent of `ce2088ed…` | VirusTotal relations |
 
 ## Behavior worth hunting
 

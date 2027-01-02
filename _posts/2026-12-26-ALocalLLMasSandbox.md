@@ -13,7 +13,7 @@ image:
   path: cover.png
   alt: A Local LLM as Sandbox Triage, Not as Analyst
 ---
-xcx## Introduction
+## Introduction
 
 A 20-billion-parameter model running on a laptop with 4 GB of VRAM is not a malware analyst. It can still be a useful first pass over a sandbox report, as long as code checks every claim it makes and it is allowed to say “I don’t know”.
 
