@@ -1,6 +1,6 @@
 ---
 title: From a Playable MP4 to a Plaintext C2, StormStealer Part 1
-description: StormStealer hides its dropper in a playable MP4. This post extracts it, maps the CH builder behind it, reconstructs the plaintext C2 protocol and hunts the builder's other payloads, with tested YARA, Suricata and Sigma rules.
+description: StormStealer hides its dropper in a playable MP4. Extracting it, mapping its CH builder and plaintext C2 protocol, with YARA, Suricata and Sigma rules.
 date: 2027-01-01
 pin: true
 categories:
@@ -17,7 +17,7 @@ image:
 
 ## Introduction
 
-StormStealer reaches Windows hosts through a chain that hides its last stages inside a playable MP4. Point Wild’s Lat61 team published an analysis of that chain on December 8, 2026. This post starts where that report stops.
+StormStealer reaches Windows hosts through a chain that hides its last stages inside a playable MP4. Point Wild’s Lat61 team published an analysis of that chain on December 8, 2026. This post starts where that report stops. The carrier technique itself is older: on August 28, 2026, Censys described fake MP4 files that used a `uuid` box to deliver NetSupport Manager. The Hunting section compares both.
 
 What this post adds:
 
@@ -465,7 +465,21 @@ Some things never change across the 11 builds: licensee `NSM1234` with `maxslave
 
 The twelfth builder script (2026-12-17, 33 / 48) carries no NetSupport files. Its only payload, `fiREfox iNSTaller (1).EXe` (14.7 MB, 22/70 detections, first submitted 2026-12-17), has the same imphash as the PE in this chain (`5914536373585f48e6861675aef5b33f`). Its version info claims “Realtek LAN Driver” instead of “Intel USB 3.0 Driver”. So the same builder delivers both NetSupport and payloads wrapped in the same crypter. What that crypter wraps here is not confirmed until it is unpacked. `StormStealer_Crypter_Nov2026_Hunt` missed this file in the Retrohunt, because the rule requires the Intel version info: a lure that changes per build. A wider rule, below, fixes that.
 
-**Same naming, no other carrier.** Stage 3 was submitted as `/tmp/chk_202be3e3ac54fbfa.py`. Six of the NetSupport builds and the December script use the same `chk_<16 hex>.py` pattern, which suggests the same kind of loader wrote them. The MP4 rules matched only `wp1.mp4`, so how those scripts were delivered is unknown.
+**An earlier chain looks related.** On August 28, 2026, Censys documented a PowerShell chain that hid a NetSupport Manager installer in the `uuid` box of a fake MP4, with infrastructure built around August 21. That is about seven weeks before the oldest CH script found here. Several details match these builds:
+
+| Detail | Censys, August 2026 | CH builds, October to December 2026 |
+| --- | --- | --- |
+| Carrier | Fake MP4, one `uuid` box with the XOR key inside | Same technique in `wp1.mp4` |
+| Marker | `%ProgramData%\.ch_<12 hex>` | Same path and format |
+| NetSupport licence | `NSM1234` | `NSM1234` in all 11 NetSupport builds |
+| Companion files | Vulkan, SwiftShader and WebView2 file names in mixed case | Same kind of files in the build extracted in full |
+| Script stage | PowerShell | Python |
+| Run value | `SecurityHealth` | Rotates, one build uses `SecurityHealthCheck` |
+| Gateways | Two other domains | Five pairs, none shared with that report |
+
+The marker format and the companion files point to the same toolkit or a shared code base, with the script stage moved from PowerShell to Python. The licence name alone is weak evidence, because Censys calls that license block common. This is a comparison with a published report, not with its samples, so the link is likely but not confirmed.
+
+**Same naming, no other carrier.** Stage 3 was submitted as `/tmp/chk_202be3e3ac54fbfa.py`. Six of the NetSupport builds and the December script use the same `chk_<16 hex>.py` pattern, which suggests the same kind of loader wrote them. The MP4 rules matched only `wp1.mp4`, so how those scripts were delivered is not confirmed. An MP4 carrier like the one Censys described is possible.
 
 **The variants were generated, not deployed.** The 29 variants appeared in batches between 2026-11-18 and 2026-11-25, after stage 3 and `worker.py` reached VirusTotal. Each name starts with the first 12 hex characters of its parent’s SHA-256, then one of three methods (`instruction_polymorph`, `genetic_polymorph`, `promptflux_genai`) and a generation number. Some names repeat with different hashes, so the generator is not deterministic. This fits a researcher or a testing pipeline better than the operator, but that is an inference. The variants scored 6 to 18 detections; `CH_Builder_Python` matched all 29.
 
@@ -607,6 +621,7 @@ Part 2 will unpack the PE, confirm the protocol in code, check the App-Bound Enc
 ## References
 
 - Point Wild, Lat61 Threat Intelligence Team, [Hidden in Plain Sight: StormStealer’s MP4 Steganography Infection Chain](https://www.pointwild.com/threat-intelligence/hidden-in-plain-sight-stormstealers-mp4-steganography-infection-chain/), 2026-12-08.
+- Censys ARC, [The Video That Plays You: Fake MP4 File Carries Malicious Payload](https://censys.com/blog/fake-mp4-file-carries-malicious-payload/), 2026-08-28.
 - Varonis Threat Labs, [A Quiet “Storm”: Infostealer Hijacks Sessions, Decrypts Server-Side](https://www.varonis.com/blog/storm-infostealer), 2026-04-01.
 - WithSecure Labs, [Chainsaw](https://github.com/WithSecureLabs/chainsaw).
 - [MITRE ATT&CK](https://attack.mitre.org/).
