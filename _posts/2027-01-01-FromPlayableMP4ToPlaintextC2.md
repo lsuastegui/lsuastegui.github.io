@@ -90,6 +90,7 @@ The PE timestamp can be forged, so it is a lower bound at best. The other dates 
 | `mdat` | 913 | 2,024 |
 | `free` | 2,937 | 31 |
 | `uuid` | 2,968 (0xB98) | 6,237,769 |
+
 The video itself holds nothing. Its sample table declares 72 samples of 28 bytes each, 3,750 ticks apart on a 90 kHz clock: 640×360 at 24 fps, exactly 3 seconds. The `mvhd` and `tkhd` boxes are truncated (74 of 100 and 48 of 84 bytes, the exact overreads FFmpeg reports), and FFmpeg finds no usable H.264 parameters, so it cannot decode a single frame. Browsers still show a black player, which is what Point Wild observed. That fits a generated stub, not an encoded clip.
 
 The `uuid` box carries the user type `10485D49-D6E9-43E9-849D-315C5F84D94F`. Point Wild gave this identifier but not the layout of the payload that follows it. The layout is:
